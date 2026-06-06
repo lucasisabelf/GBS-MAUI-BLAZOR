@@ -10,32 +10,9 @@ using IMPORTADOR_CLIPSE.DB;
 
 namespace IMPORTADOR_CLIPSE.FileReaderServices
 {
-    public class TXitensService : IImportService
+    public class TXitensService : ImportServiceBase, IImportService
     {
-        private readonly DataBaseService _dataBaseService;
-
-        public TXitensService()
-        {
-            _dataBaseService = new DataBaseService();
-        }
-
-        // Função para registrar erros em um arquivo de log
-        private void RegistrarErro(string errMsg)
-        {
-            string logFilePath = "log-erro.txt";
-            try
-            {
-                using (var arquivo = new StreamWriter(logFilePath, true))
-                {
-                    string logEntry = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} - {errMsg}";
-                    arquivo.WriteLine(logEntry);
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Erro ao escrever no arquivo de log: " + ex.Message);
-            }
-        }
+        public TXitensService() : base() { }
 
         public async Task<List<Produto>> LerItensDoArquivoAsync(string caminho)
         {
@@ -135,35 +112,5 @@ namespace IMPORTADOR_CLIPSE.FileReaderServices
             }
         }
 
-        private async Task<bool> ExisteProdutoAsync(int plu)
-        {
-            var produtos = await _dataBaseService.GetAllProdutosAsync();
-            return produtos.Any(p => p.Plu == plu);
-        }
-
-        private async Task<bool> ComparaDBAsync(int plu, string descricao, double preco, int venda, int validade)
-        {
-            var produtos = await _dataBaseService.GetAllProdutosAsync();
-            var produtoDb = produtos.FirstOrDefault(p => p.Plu == plu);
-
-            if (produtoDb != null)
-            {
-                return produtoDb.Descricao == descricao &&
-                       Math.Abs(produtoDb.Preco - preco) < 0.01 &&
-                       produtoDb.Venda == venda &&
-                       produtoDb.Validade == validade;
-            }
-            return false;
-        }
-
-        private async Task EditProductAsync(Produto produto)
-        {
-            await _dataBaseService.EditarProdutoAsync(produto);
-        }
-
-        private async Task CriaNovoProdutoAsync(Produto produto)
-        {
-            await _dataBaseService.InsertIntoProdutosAsync(produto);
-        }
     }
 }

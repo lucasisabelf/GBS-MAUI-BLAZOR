@@ -10,14 +10,9 @@ using IMPORTADOR_CLIPSE.DB;
 
 namespace IMPORTADOR_CLIPSE.FileReaderServices
 {
-    public class ItensMGVService : IImportService
+    public class ItensMGVService : ImportServiceBase, IImportService
     {
-        private readonly DataBaseService _dataBaseService;
-
-        public ItensMGVService()
-        {
-            _dataBaseService = new DataBaseService();
-        }
+        public ItensMGVService() : base() { }
 
         public async Task<List<Produto>> LerItensDoArquivoAsync(string caminho)
         {
@@ -92,36 +87,6 @@ namespace IMPORTADOR_CLIPSE.FileReaderServices
             }
         }
 
-        private async Task<bool> ExisteProdutoAsync(int plu)
-        {
-            var produtos = await _dataBaseService.GetAllProdutosAsync();
-            return produtos.Any(p => p.Plu == plu);
-        }
-
-        private async Task<bool> ComparaDBAsync(int plu, string descricao, double preco, int venda, int validade)
-        {
-            var produtos = await _dataBaseService.GetAllProdutosAsync();
-            var produtoDb = produtos.FirstOrDefault(p => p.Plu == plu);
-
-            if (produtoDb != null)
-            {
-                return produtoDb.Descricao == descricao &&
-                       Math.Abs(produtoDb.Preco - preco) < 0.01 &&
-                       produtoDb.Venda == venda &&
-                       produtoDb.Validade == validade;
-            }
-            return false;
-        }
-
-        private async Task EditProductAsync(Produto produto)
-        {
-            await _dataBaseService.EditarProdutoAsync(produto);
-        }
-
-        private async Task CriaNovoProdutoAsync(Produto produto)
-        {
-            await _dataBaseService.InsertIntoProdutosAsync(produto);
-        }
     }
 }
 
